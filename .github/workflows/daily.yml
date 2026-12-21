@@ -1,0 +1,47 @@
+name: Flatfox täglich
+
+on:
+  schedule:
+    # GitHub-Cron läuft in UTC. 05:00 UTC = 07:00 Sommerzeit, 06:00 UTC = 07:00 Winterzeit.
+    # Das Skript führt nur den ersten Termin ab 07:00 Zürcher Zeit aus und überspringt den anderen.
+    - cron: "0 5 * * *"
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Sofort suchen (ohne 07:00-Prüfung)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flatfox-state
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Flatfox durchsuchen
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: python agent/flatfox_agent.py run ${{ (github.event_name == 'workflow_dispatch' && inputs.force) && '--force' || '' }}
+      - name: Verlauf speichern
+        if: always()
+        run: |
+          git config user.name "flatfox-agent"
+          git config user.email "flatfox-agent@users.noreply.github.com"
+          git add data/history.json
+          git diff --cached --quiet || (git commit -m "Flatfox-Lauf $(TZ=Europe/Zurich date +%F)" && git pull --rebase && git push)

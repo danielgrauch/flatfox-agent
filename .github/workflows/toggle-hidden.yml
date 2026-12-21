@@ -1,0 +1,41 @@
+name: Angebot aus-/einblenden
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Flatfox-ID"
+        required: true
+      action:
+        description: "hide oder unhide"
+        required: true
+        default: hide
+        type: choice
+        options: [hide, unhide]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flatfox-state
+  cancel-in-progress: false
+
+jobs:
+  toggle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Status setzen
+        env:
+          ACTION: ${{ inputs.action }}
+          LISTING_ID: ${{ inputs.id }}
+        run: python3 agent/flatfox_agent.py "$ACTION" "$LISTING_ID"
+      - name: Speichern
+        env:
+          LISTING_ID: ${{ inputs.id }}
+        run: |
+          git config user.name "flatfox-agent"
+          git config user.email "flatfox-agent@users.noreply.github.com"
+          git add data/history.json
+          git diff --cached --quiet || (git commit -m "Ausblenden/Einblenden: $LISTING_ID" && git pull --rebase && git push)
