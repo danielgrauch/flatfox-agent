@@ -368,12 +368,12 @@ def listing_url(l):
         u = u.get("de") or next(iter(u.values()), "")
     if u.startswith("/"):
         u = FLATFOX + u
-    return de_url(u or l.get("short_url") or f"{FLATFOX}/de/flat/{l['pk']}/")
+    return de_url(u or l.get("short_url") or f"{FLATFOX}/de/wohnung/{l['pk']}/")
 
 
 def de_url(u):
-    """Flatfox-Links immer auf Deutsch (/de/ statt /en/, /fr/, /it/)."""
-    return re.sub(r"^(https?://(?:www\.)?flatfox\.ch)/(en|fr|it)/", r"\1/de/", u or "")
+    """Flatfox-Links immer auf Deutsch: /de/wohnung/… statt /en/flat/…, /fr/…, /it/…"""
+    return re.sub(r"^(https?://(?:www\.)?flatfox\.ch)/(?:en|fr|it|de)/(?:flat|wohnung|appartement|appartamento)/", r"\1/de/wohnung/", u or "")
 
 
 LEVEL_RANK = {"voll": 0, "leicht": 1, "unklar": 2}
