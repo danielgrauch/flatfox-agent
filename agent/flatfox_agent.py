@@ -79,15 +79,25 @@ def fetch_details(pks):
 
 # ---------------------------------------------------------------- Bewertung
 DATE_RE = re.compile(r"\b(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d{2})\b")
-MONTHS = {"januar": 1, "februar": 2, "märz": 3, "maerz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7,
-          "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12}
-MONTH_RE = re.compile(r"\b(\d{1,2})\.\s?(" + "|".join(MONTHS) + r")\s?(20\d{2})\b", re.I)
-
+MONTHS = {"januar": 1, "january": 1, "janvier": 1, "jan": 1, "februar": 2, "february": 2, "février": 2, "feb": 2,
+          "märz": 3, "maerz": 3, "march": 3, "mars": 3, "mär": 3, "mar": 3, "april": 4, "avril": 4, "apr": 4,
+          "mai": 5, "may": 5, "juni": 6, "june": 6, "juin": 6, "jun": 6, "juli": 7, "july": 7, "juillet": 7, "jul": 7,
+          "august": 8, "août": 8, "aug": 8, "september": 9, "septembre": 9, "sept": 9, "sep": 9,
+          "oktober": 10, "october": 10, "octobre": 10, "okt": 10, "oct": 10, "november": 11, "novembre": 11, "nov": 11,
+          "dezember": 12, "december": 12, "décembre": 12, "dez": 12, "dec": 12}
+_MON = "(" + "|".join(sorted(MONTHS, key=len, reverse=True)) + r")\.?"
+# 10. Januar 2027 / 10 January 2027 / 10th January 2027
+MONTH_RE = re.compile(r"\b(\d{1,2})(?:\.|st|nd|rd|th)?\s*" + _MON + r",?\s*(20\d{2})\b", re.I)
+# January 10, 2027
+MONTH_US_RE = re.compile(r"\b" + _MON + r"\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b", re.I)
+# Bereiche, bei denen das Jahr nur am Ende steht: «10 January to 17 February 2027», «10.01. – 17.02.2027», «1. Mai bis 30. Sept. 2027»
+RANGE_RE = re.compile(r"\b(\d{1,2})(?:\.|st|nd|rd|th)?\s*(?:" + _MON + r"|(\d{1,2})\.)\s*(?:–|-|—|to|till|until|bis|au|jusqu'au)\s*"
+                      r"(\d{1,2})(?:\.|st|nd|rd|th)?\s*(?:" + _MON + r"|(\d{1,2})\.)\s*(20\d{2})\b", re.I)
 WM_POS = re.compile(
     r"(eigene[rn]?\s+(waschmaschine|waschturm|waschm)|waschturm|waschmaschine\s*(/|und|&|\+)?\s*(tumbler|trockner)?\s*(in|im)\s+(der\s+)?(wohnung|bad|badezimmer|küche|reduit|reduit)"
-    r"|(in|im)\s+(der\s+)?(wohnung|bad|badezimmer|küche|reduit)\s+(eine?\s+)?(eigene\s+)?waschmaschine|washer|washing machine in (the )?(unit|apartment|flat)"
+    r"|(in|im)\s+(der\s+)?(wohnung|bad|badezimmer|küche|reduit)\s+(eine?\s+)?(eigene\s+)?waschmaschine|\bwasher\b(?!\s*-?\s*dryer\s+in\s+the\s+basement)|washing machine in (the )?(unit|apartment|flat)"
     r"|own washing machine|private washing machine|lave-linge (privatif|dans l)|waschmaschine/tumbler|waschmaschine und tumbler|wm/tumbler|wm/tr)", re.I)
-WM_SHARED = re.compile(r"(gemeinsame|geteilte|allgemeine)\s+waschküche|waschküche\s+(im|in)\s+(keller|untergeschoss|haus)|shared laundry|waschküche", re.I)
+WM_SHARED = re.compile(r"(gemeinsame|geteilte|allgemeine)\s+waschküche|waschküche\s+(im|in)\s+(keller|untergeschoss|haus)|shared laundry|laundry room|buanderie|waschküche", re.I)
 FURN_POS = re.compile(r"(?<!un)möbliert|(?<!un)furnished|meublé|vollmöbliert", re.I)
 FURN_NEG = re.compile(r"unmöbliert|unfurnished|non meublé|nicht möbliert", re.I)
 SUBLET = re.compile(r"untermiet|zwischenmiet|sublet|sub-let|sous-loc", re.I)
@@ -101,20 +111,45 @@ def text_of(l):
     return "\n".join(p for p in parts if p)
 
 
+def _mk(y, m, d):
+    try:
+        return date(int(y), int(m), int(d))
+    except (ValueError, TypeError):
+        return None
+
+
 def parse_dates(text):
-    found = []
+    """Liste von (Datum, Originaltext) in Textreihenfolge. Bei Bereichen trägt das Startdatum den ganzen
+    Bereichstext wörtlich, das Enddatum einen leeren Text."""
+    found, spans = [], []
+    for m in RANGE_RE.finditer(text):
+        y = int(m.group(7))
+        m1 = MONTHS.get((m.group(2) or "").lower().rstrip(".")) or (int(m.group(3)) if m.group(3) else None)
+        m2 = MONTHS.get((m.group(5) or "").lower().rstrip(".")) or (int(m.group(6)) if m.group(6) else None)
+        end = _mk(y, m2, m.group(4))
+        start = _mk(y - 1 if (m1 and m2 and m1 > m2) else y, m1, m.group(1))
+        if start and end:
+            found += [(m.start(), start, m.group(0).strip()), (m.end(), end, "")]
+            spans.append((m.start(), m.end()))
+    inside = lambda pos: any(a <= pos < b for a, b in spans)
     for m in DATE_RE.finditer(text):
-        try:
-            found.append((m.start(), date(int(m.group(3)), int(m.group(2)), int(m.group(1))), m.group(0)))
-        except ValueError:
-            pass
+        d = _mk(m.group(3), m.group(2), m.group(1))
+        if d and not inside(m.start()): found.append((m.start(), d, m.group(0)))
     for m in MONTH_RE.finditer(text):
-        try:
-            found.append((m.start(), date(int(m.group(3)), MONTHS[m.group(2).lower()], int(m.group(1))), m.group(0)))
-        except ValueError:
-            pass
-    found.sort()
-    return [(d, s) for _, d, s in found if date(2026, 6, 1) <= d <= date(2028, 12, 31)]
+        d = _mk(m.group(3), MONTHS[m.group(2).lower().rstrip(".")], m.group(1))
+        if d and not inside(m.start()): found.append((m.start(), d, m.group(0)))
+    for m in MONTH_US_RE.finditer(text):
+        d = _mk(m.group(3), MONTHS[m.group(1).lower().rstrip(".")], m.group(2))
+        if d and not inside(m.start()): found.append((m.start(), d, m.group(0)))
+    found.sort(key=lambda x: x[0])
+    return [(d, src) for _, d, src in found if date(2026, 6, 1) <= d <= date(2028, 12, 31)]
+
+
+def dates_label(dates):
+    first, last = dates[0], dates[-1]
+    if not last[1]:          # Bereich: Originaltext steht beim Start
+        return first[1] if len(dates) == 2 else f"{first[1]} … {dates[-2][1]}".strip(" …")
+    return f"{first[1]} – {last[1]}"
 
 
 def rent_of(l):
@@ -128,53 +163,49 @@ def rent_of(l):
     return None, "nicht angegeben"
 
 
+UNLIMITED = re.compile(r"unbefristet|unlimited|indefinite|permanent(?!\s*resident)|durée indéterminée|langfristig zu vermieten|long[- ]term", re.I)
+TEMPORARY = re.compile(r"befristet|zeitlich beschränkt|zeitlich begrenzt|temporär|temporary|limited (time|period|amounts? of time)|fixed[- ]term"
+                       r"|while (i'?m|i am|we'?re|we are) (abroad|away)|während (ich|wir) im ausland|untermiet|zwischenmiet|sublet|sous-loc|durée déterminée", re.I)
+
+
 def period_of(l, text):
-    """Liefert (Anzeige wörtlich, Stufe, Abweichungstext). Stufe: voll|leicht|unklar|unbefristet|aus"""
+    """Liefert (Anzeige wörtlich, Stufe, Abweichungstext). Stufe: voll|leicht|unklar|aus.
+    Unbefristete Angebote werden ausgeschlossen (Auftrag 21.12.2026)."""
     p = CFG["period"]
     want_s, want_e = date.fromisoformat(p["start"]), date.fromisoformat(p["end"])
     full, slight = timedelta(days=p["full_tolerance_days"]), timedelta(days=p["slight_tolerance_days"])
     dates = parse_dates(text)
     mdt, md = l.get("moving_date_type"), l.get("moving_date")
     md_date = date.fromisoformat(md[:10]) if md else None
-    if md_date:
-        md_label = "ab " + md_date.strftime("%d.%m.%Y")
-    elif mdt == "imm":
-        md_label = "ab sofort"
-    elif mdt == "agr":
-        md_label = "nach Vereinbarung"
-    else:
-        md_label = "nicht angegeben"
+    md_label = ("ab " + md_date.strftime("%d.%m.%Y")) if md_date else {"imm": "ab sofort", "agr": "nach Vereinbarung"}.get(mdt, "nicht angegeben")
 
-    temporary = bool(l.get("is_temporary")) or bool(SUBLET.search(text)) or bool(re.search(r"befristet", text, re.I))
-    if temporary and len(dates) >= 2:
-        start = md_date or dates[0][0]
-        end = dates[-1][0]
+    temporary = bool(l.get("is_temporary")) or bool(TEMPORARY.search(text))
+    if UNLIMITED.search(text) and not l.get("is_temporary"):
+        return "unbefristet", "aus", ""
+    if not temporary:
+        return md_label + " (unbefristet)", "aus", ""
+    if len(dates) >= 2:
+        start, end = dates[0][0], dates[-1][0]
+        shown = dates_label(dates)
         if end <= start:
-            return f"{md_label}; Text: {', '.join(s for _, s in dates)}", "unklar", ""
-        shown = f"{dates[0][1]} – {dates[-1][1]}" if not md_date else f"{md_label} bis {dates[-1][1]}"
+            return shown, "unklar", ""
         if end < want_s or start > want_e:
             return shown, "aus", ""
         late = start - want_s if start > want_s else timedelta(0)
         early_end = want_e - end if end < want_e else timedelta(0)
-        early_start = want_s - start if start < want_s else timedelta(0)
         if late <= full and early_end <= full:
             return shown, "voll", ""
         if late <= slight and early_end <= slight:
-            dev = []
-            if late > full: dev.append("Beginn später")
-            if early_end > full: dev.append("Ende früher")
+            dev = (["Beginn später"] if late > full else []) + (["Ende früher"] if early_end > full else [])
             return shown, "leicht", ", ".join(dev)
         return shown, "aus", ""
-    # unbefristet oder nur Startdatum
     if md_date:
-        if md_date < want_s - slight or md_date > want_s + slight:
-            return md_label, "aus", ""
-        return md_label + (" (befristet, Ende nicht angegeben)" if temporary else " (unbefristet)"), "unbefristet", ""
-    if mdt == "imm":
-        if temporary and dates:
-            return f"ab sofort; Text: {', '.join(s for _, s in dates)}", "unklar", ""
-        return md_label, "aus", ""
-    return md_label + (f"; Text: {', '.join(s for _, s in dates)}" if dates else ""), "unklar", ""
+        if md_date > want_s + slight or md_date < want_s - timedelta(days=120):
+            return md_label + " (befristet, Ende nicht angegeben)", "aus", ""
+        return md_label + " (befristet, Ende nicht angegeben)", "unklar", ""
+    if len(dates) == 1:
+        return f"{md_label}; Text: {dates[0][1]}", "unklar", ""
+    return md_label + " (befristet, Daten nicht angegeben)", "unklar", ""
 
 
 def haversine_km(a_lat, a_lon, b_lat, b_lon):
@@ -285,7 +316,7 @@ def evaluate(l, cache):
         reasons.append("nicht als möbliert ausgewiesen")
     # Waschmaschine
     attr_names = " ".join((a.get("name", "") if isinstance(a, dict) else str(a)) for a in (l.get("attributes") or [])).lower()
-    wm_attr = any(k in attr_names for k in ("washing_machine", "washingmachine", "waschmaschine", "dishwasher_and_washing"))
+    wm_attr = any(k in attr_names for k in ("washing", "waschmaschine"))
     if wm_attr or WM_POS.search(text):
         pass
     elif WM_SHARED.search(text):
@@ -296,8 +327,8 @@ def evaluate(l, cache):
     period_text, level, deviation = period_of(l, text)
     if level == "aus":
         reasons.append("Zeitraum")
-    elif level in ("unklar", "unbefristet"):
-        missing.append("Zeitraum" if level == "unklar" else "Befristung (unbefristet)")
+    elif level == "unklar":
+        missing.append("Zeitraum")
     if reasons:
         return {"category": "aus", "reasons": reasons}
     # Lage (erst jetzt, damit Fahrplanabfragen nur für relevante Inserate anfallen)
@@ -337,10 +368,15 @@ def listing_url(l):
         u = u.get("de") or next(iter(u.values()), "")
     if u.startswith("/"):
         u = FLATFOX + u
-    return u or l.get("short_url") or f"{FLATFOX}/de/flat/{l['pk']}/"
+    return de_url(u or l.get("short_url") or f"{FLATFOX}/de/flat/{l['pk']}/")
 
 
-LEVEL_RANK = {"voll": 0, "leicht": 1, "unbefristet": 2, "unklar": 3}
+def de_url(u):
+    """Flatfox-Links immer auf Deutsch (/de/ statt /en/, /fr/, /it/)."""
+    return re.sub(r"^(https?://(?:www\.)?flatfox\.ch)/(en|fr|it)/", r"\1/de/", u or "")
+
+
+LEVEL_RANK = {"voll": 0, "leicht": 1, "unklar": 2}
 
 
 def sort_key(r):
@@ -399,7 +435,7 @@ def build_mail(new_ok, changed, new_check, today):
             if r["category"] == "separat":
                 parts.append("fehlt: " + ", ".join(r["missing"]))
             parts.append(r["url"])
-            lines.append(f"{n}. " + " · ".join(parts))
+            lines.append(f"{n}. " + " · ".join(parts).replace(r['url'], de_url(r['url'])))
         lines.append("")
     if new_check:
         lines.append("SEPARAT PRÜFEN")
