@@ -1,13 +1,13 @@
 {
  "last_run": {
-  "at": "2026-12-26T12:28+01:00",
+  "at": "2026-12-27T10:10+01:00",
   "changed": 0,
-  "details": 365,
-  "new_check": 0,
+  "details": 363,
+  "new_check": 1,
   "new_ok": 0,
-  "pins": 365
+  "pins": 363
  },
- "last_run_date": "2026-12-26",
+ "last_run_date": "2026-12-27",
  "listings": {
   "86462886": {
    "category": "separat",
@@ -17,7 +17,7 @@
    "hidden": false,
    "id": "86462886",
    "last_change": null,
-   "last_seen": "2026-12-26",
+   "last_seen": "2026-12-27",
    "location": "Limmatstrasse 35, 8005 Zürich",
    "minutes": 8,
    "minutes_estimated": false,
@@ -41,7 +41,7 @@
    "hidden": false,
    "id": "86475820",
    "last_change": null,
-   "last_seen": "2026-12-26",
+   "last_seen": "2026-12-27",
    "location": "Sprecherstr. 5, 8032 Zürich",
    "minutes": 8,
    "minutes_estimated": false,
@@ -65,7 +65,7 @@
    "hidden": false,
    "id": "86475929",
    "last_change": null,
-   "last_seen": "2026-12-26",
+   "last_seen": "2026-12-27",
    "location": "Wiedingstrasse 87b, 8045 Zürich",
    "minutes": 7,
    "minutes_estimated": false,
@@ -90,7 +90,7 @@
    "hidden_on": "2026-12-21",
    "id": "86523629",
    "last_change": null,
-   "last_seen": "2026-12-26",
+   "last_seen": "2026-12-27",
    "location": "Wiedingstrasse 87a, 8045 Zürich",
    "minutes": 7,
    "minutes_estimated": false,
@@ -114,7 +114,7 @@
    "hidden": false,
    "id": "86545980",
    "last_change": null,
-   "last_seen": "2026-12-26",
+   "last_seen": "2026-12-27",
    "location": "Turbinenstrasse, 8005 Zürich",
    "minutes": 8,
    "minutes_estimated": false,
@@ -139,7 +139,7 @@
    "hidden_on": "2026-12-21",
    "id": "86595487",
    "last_change": null,
-   "last_seen": "2026-12-26",
+   "last_seen": "2026-12-27",
    "location": "Turbinenstrasse, 8005 Zürich",
    "minutes": 8,
    "minutes_estimated": false,
@@ -161,7 +161,7 @@
    "hidden": false,
    "id": "86611082",
    "last_change": null,
-   "last_seen": "2026-12-26",
+   "last_seen": "2026-12-27",
    "location": "Herrligstrasse 6, 8048 Zürich",
    "minutes": 8,
    "minutes_estimated": false,
@@ -186,7 +186,7 @@
    "hidden": false,
    "id": "86628390",
    "last_change": null,
-   "last_seen": "2026-12-26",
+   "last_seen": "2026-12-27",
    "location": "Spitalgasse 9, 8001 Zürich",
    "minutes": 9,
    "minutes_estimated": false,
@@ -210,7 +210,7 @@
    "hidden": false,
    "id": "86648143",
    "last_change": null,
-   "last_seen": "2026-12-26",
+   "last_seen": "2026-12-27",
    "location": "Turbinenstrasse 33, 8005 Zürich",
    "minutes": 8,
    "minutes_estimated": false,
@@ -225,6 +225,30 @@
    "rooms": 4.5,
    "type": "Wohnung",
    "url": "https://flatfox.ch/de/flat/turbinenstrasse-33-8005-zurich/86648143/"
+  },
+  "86658604": {
+   "category": "separat",
+   "changed_on": null,
+   "fingerprint": "2400|brutto|imm|None|True",
+   "first_found": "2026-12-27",
+   "hidden": false,
+   "id": "86658604",
+   "last_change": null,
+   "last_seen": "2026-12-27",
+   "location": "General-Wille-Strasse 17, 8002 Zürich",
+   "minutes": 9,
+   "minutes_estimated": false,
+   "missing": [
+    "Zeitraum"
+   ],
+   "online": true,
+   "period": "ab sofort (befristet, Daten nicht angegeben)",
+   "period_level": "unklar",
+   "rent": 2400,
+   "rent_kind": "brutto",
+   "rooms": 2.5,
+   "type": "Untermiete",
+   "url": "https://flatfox.ch/de/wohnung/general-wille-strasse-17-8002-zurich/86658604/"
   }
  },
  "seen": {
@@ -361,7 +385,6 @@
   "86526878": "1700|netto|agr|None|True",
   "86527915": "2000|brutto|dat|2027-01-01|True",
   "86528153": "1850|brutto|dat|2026-12-18|True",
-  "86528332": "1850|netto|dat|2027-01-15|True",
   "86528353": "2300|brutto|agr|None|True",
   "86530572": "1950|brutto|dat|2027-01-30|True",
   "86531108": "2400|brutto|dat|2027-01-01|False",
@@ -425,7 +448,6 @@
   "86584750": "1700|netto|dat|2027-01-02|True",
   "86584978": "2549|brutto|imm|None|False",
   "86586618": "2549|brutto|imm|None|False",
-  "86587291": "1881|brutto|dat|2026-01-01|True",
   "86588286": "2400|brutto|agr|None|True",
   "86589003": "3900|brutto|agr|None|False",
   "86589248": "1900|brutto|dat|2027-03-01|True",
@@ -441,7 +463,6 @@
   "86595529": "1950|brutto|dat|2026-12-25|True",
   "86596434": "3990|brutto|imm|None|False",
   "86596468": "2800|brutto|dat|2027-01-30|True",
-  "86597525": "1860|brutto|imm|None|True",
   "86597526": "3450|brutto|dat|2027-01-01|True",
   "86598516": "2675|brutto|dat|2027-01-03|False",
   "86598894": "2675|brutto|dat|2027-01-03|False",
@@ -464,7 +485,6 @@
   "86611580": "2015|brutto|dat|2026-01-08|False",
   "86611883": "2490|brutto|agr|None|True",
   "86611959": "3100|brutto|agr|None|True",
-  "86612087": "3500|brutto|dat|2026-12-28|True",
   "86612312": "4000|brutto|imm|None|True",
   "86612375": "2500|brutto|imm|None|False",
   "86612513": "3100|brutto|imm|None|True",
@@ -527,6 +547,7 @@
   "86635914": "2250|brutto|dat|2026-12-28|True",
   "86636639": "3090|brutto|imm|None|True",
   "86637279": "1800|brutto|dat|2027-02-05|True",
+  "86637361": "1800|brutto|imm|None|True",
   "86637764": "1400|brutto|dat|2026-12-23|True",
   "86637995": "1850|brutto|dat|2027-01-12|True",
   "86638008": "2220|netto|agr|None|True",
@@ -540,8 +561,6 @@
   "86644007": "3500|brutto|dat|2027-01-01|True",
   "86644376": "2850|brutto|dat|2027-01-30|True",
   "86644974": "2820|brutto|dat|2027-01-04|True",
-  "86645250": "2200|brutto|agr|None|True",
-  "86645421": "2800|brutto|dat|2027-01-15|True",
   "86645423": "2100|netto|dat|2026-02-01|True",
   "86646557": "2350|brutto|imm|None|True",
   "86646835": "2350|brutto|dat|2027-01-04|True",
@@ -561,7 +580,6 @@
   "86650516": "2149|brutto|dat|2026-12-28|True",
   "86650529": "1600|brutto|imm|None|True",
   "86651097": "1950|brutto|imm|None|True",
-  "86651161": "1990|brutto|dat|2026-12-25|True",
   "86651717": "1600|brutto|dat|2027-01-16|False",
   "86652032": "1670|netto|dat|2026-12-30|True",
   "86652055": "3480|brutto|dat|2027-04-01|True",
@@ -571,7 +589,6 @@
   "86652938": "1900|brutto|dat|2027-01-01|True",
   "86653096": "2500|brutto|dat|2027-02-01|True",
   "86653302": "2550|brutto|dat|2027-01-01|True",
-  "86653449": "2080|brutto|dat|2027-03-01|True",
   "86654115": "2800|brutto|dat|2027-05-01|True",
   "86654179": "1900|brutto|dat|2026-02-01|True",
   "86655304": "1990|brutto|agr|None|True",
@@ -584,7 +601,11 @@
   "86657790": "2750|brutto|agr|None|False",
   "86658269": "2100|brutto|dat|2027-02-01|True",
   "86658342": "2600|brutto|agr|None|True",
-  "86658403": "3750|brutto|dat|2027-03-14|True"
+  "86658403": "3750|brutto|dat|2027-03-14|True",
+  "86658553": "2200|brutto|agr|None|True",
+  "86658692": "1550|brutto|dat|2027-02-01|True",
+  "86658776": "2200|brutto|agr|None|True",
+  "86659207": "2050|brutto|dat|2027-01-10|True"
  },
  "travel_cache": {
   "47.3404,8.5295": {
@@ -650,6 +671,11 @@
   "47.3722,8.5163": {
    "estimated": true,
    "minutes": 16,
+   "note": ""
+  },
+  "47.3729,8.4907": {
+   "estimated": true,
+   "minutes": 21,
    "note": ""
   },
   "47.3807,8.5173": {
@@ -727,6 +753,11 @@
    "minutes": 18,
    "note": ""
   },
+  "47.4123,8.5573": {
+   "estimated": true,
+   "minutes": 18,
+   "note": ""
+  },
   "47.4232,8.5423": {
    "estimated": true,
    "minutes": 23,
@@ -770,6 +801,11 @@
   "Forchstrasse 150|8032": {
    "estimated": false,
    "minutes": 14,
+   "note": ""
+  },
+  "General-Wille-Strasse 17|8002": {
+   "estimated": false,
+   "minutes": 9,
    "note": ""
   },
   "Georg-Kempf-Strasse, 26|8046": {
