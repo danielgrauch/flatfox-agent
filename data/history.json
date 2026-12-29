@@ -1,6 +1,6 @@
 {
  "last_run": {
-  "at": "2026-12-29T14:20+01:00",
+  "at": "2026-12-29T16:57+01:00",
   "changed": 0,
   "details": 364,
   "new_check": 0,
@@ -475,7 +475,7 @@
   "86606117": "2000|brutto|imm|None|False",
   "86608079": "2345|brutto|dat|2027-01-03|False",
   "86608700": "2345|brutto|dat|2027-01-03|False",
-  "86608963": "3900|brutto|agr|None|True",
+  "86608963": "3800|brutto|agr|None|True",
   "86611580": "2015|brutto|dat|2026-01-08|False",
   "86611883": "2490|brutto|agr|None|True",
   "86611959": "3100|brutto|agr|None|True",
@@ -506,7 +506,6 @@
   "86621526": "2490|brutto|dat|2027-01-01|True",
   "86622408": "1600|brutto|dat|2027-01-01|True",
   "86622445": "2000|brutto|imm|None|True",
-  "86622505": "2700|brutto|dat|2027-02-01|True",
   "86622598": "2050|brutto|agr|None|True",
   "86623643": "3000|brutto|dat|2027-01-01|True",
   "86625340": "1612|brutto|dat|2026-12-20|True",
@@ -534,7 +533,6 @@
   "86634980": "2576|brutto|agr|None|False",
   "86635252": "1782|brutto|dat|2027-04-17|True",
   "86635914": "2250|brutto|imm|None|True",
-  "86636639": "3090|brutto|imm|None|True",
   "86637279": "1800|brutto|dat|2027-02-05|True",
   "86637361": "1800|brutto|imm|None|True",
   "86637764": "1400|brutto|dat|2026-12-23|True",
@@ -606,7 +604,9 @@
   "86661528": "2490|brutto|imm|None|False",
   "86661541": "1966|brutto|dat|2026-02-01|True",
   "86661585": "3300|brutto|dat|2027-02-13|True",
-  "86662101": "2200|brutto|dat|2027-04-01|True"
+  "86662101": "2200|brutto|dat|2027-04-01|True",
+  "86662947": "3480|brutto|dat|2027-02-26|True",
+  "86662966": "2880|brutto|imm|None|False"
  },
  "travel_cache": {
   "47.3404,8.5295": {
